@@ -11,7 +11,7 @@ limit 1;
 
 select title, duration
 from tracks
-where duration > 210;
+where duration >= 210;
 
 select title
 from collections
@@ -22,9 +22,8 @@ from performers
 where fullname not like '% %';
 
 select title
-from tracks 
-where lower(title) like '%my%'
-	or lower(title) like '%мой%';
+from tracks
+where title ~* '\m(my|мой)\M';
 
 --Количество исполнителей в каждом жанре.
 --Количество треков, вошедших в альбомы 2019–2020 годов.
@@ -33,37 +32,39 @@ where lower(title) like '%my%'
 --Названия сборников, в которых присутствует конкретный исполнитель (выберите его сами).
 
 select g.name, count(gp.performer_id) as quantity
-from genres g 
-left join genreperformer gp on g.genre_id = gp.genre_id 
-group by g.name 
+from genres g
+left join genreperformer gp on g.genre_id = gp.genre_id
+group by g.name
 order by quantity desc;
 
-select a.title, count(t.track_id) as quantity
-from albums a 
-left join tracks t on a.album_id = t.album_id
-where a.year between '2019' and '2020'
-group by a.album_id, a.title
-order by quantity desc;
+select count(t.track_id) as quantity
+from tracks t
+join albums a on t.album_id = a.album_id
+where a.year between '2019' and '2020';
 
 select a.title, avg(t.duration) as average
-from albums a 
-left join tracks t on a.album_id = t.album_id 
+from albums a
+left join tracks t on a.album_id = t.album_id
 group by a.album_id, a.title
 order by average desc;
 
 select p.fullname
-from performers p 
-left join performeralbum pa on p.performer_id = pa.performer_id
-left join albums a on pa.album_id = a.album_id 
-where a.year not like '%2020%';
+from performers p
+where p.fullname not in (
+	select p.fullname
+	from performers p
+	left join performeralbum pa on p.performer_id = pa.performer_id
+	left join albums a on pa.album_id = a.album_id
+	where a.year = '2020'
+);
 
-select distinct c.title 
-from collections c 
+select distinct c.title
+from collections c
 join trackcollection tc on c.collection_id = tc.collection_id
 join tracks t on tc.track_id = t.track_id
-join albums a on t.album_id = a.album_id 
-join performeralbum pa on a.album_id = pa.album_id 
-join performers p on pa.performer_id = p.performer_id 
+join albums a on t.album_id = a.album_id
+join performeralbum pa on a.album_id = pa.album_id
+join performers p on pa.performer_id = p.performer_id
 where p.fullname = 'Black Pink';
 
 --Названия альбомов, в которых присутствуют исполнители более чем одного жанра.
@@ -72,43 +73,43 @@ where p.fullname = 'Black Pink';
 --Названия альбомов, содержащих наименьшее количество треков.
 
 select distinct a.title
-from albums a 
+from albums a
 left join performeralbum pa on a.album_id = pa.album_id
 where pa.performer_id in (
-	select gp.performer_id 
+	select gp.performer_id
 	from genreperformer gp
-	group by gp.performer_id 
+	group by gp.performer_id
 	having count(gp.genre_id) > 1
 );
 
-select t.title 
+select t.title
 from tracks t
 where t.track_id not in (
-	select distinct track_id 
+	select distinct track_id
 	from trackcollection
 	where track_id is not null
 );
 
-select distinct p.fullname 
-from performers p 
+select distinct p.fullname
+from performers p
 join performeralbum pa on p.performer_id = pa.performer_id
 join albums a on pa.album_id = a.album_id
 join tracks t on a.album_id = t.album_id
 where t.duration = (
-	select min(duration) 
+	select min(duration)
 	from tracks
 );
 
 select distinct a.title
-from albums a 
+from albums a
 left join tracks t on a.album_id = t.album_id
-group by a.album_id, a.title 
+group by a.album_id, a.title
 having count(t.track_id) = (
     select min(total)
     from (
-    	select count(t2.track_id) as total 
-    	from albums a2 
+    	select count(t2.track_id) as total
+    	from albums a2
     	left join tracks t2 on a2.album_id = t2.album_id
-    	group by a2.album_id 
+    	group by a2.album_id
     )
 );
