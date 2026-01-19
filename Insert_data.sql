@@ -1,5 +1,16 @@
+-- Очистка таблиц (если нужно выполнять заново)
+DELETE FROM trackcollection;
+DELETE FROM tracks;
+DELETE FROM performeralbum;
+DELETE FROM genreperformer;
+DELETE FROM collections;
+DELETE FROM albums;
+DELETE FROM performers;
+DELETE FROM genres;
+
+
 INSERT INTO genres (genre_id, name)
-VALUES 
+VALUES
     (1, 'KPOP'),
     (2, 'RNB'),
     (3, 'ROCK'),
@@ -7,7 +18,7 @@ VALUES
     (5, 'HIP-HOP');
 
 INSERT INTO performers (performer_id, fullname)
-VALUES 
+VALUES
     (1, 'Black Pink'),
     (2, 'Beyonce'),
     (3, 'Bon Jovi'),
@@ -17,7 +28,7 @@ VALUES
     (7, 'Imagine Dragons');
 
 INSERT INTO albums (album_id, title, year)
-VALUES 
+VALUES
     (1, 'Born Pink', 2022),
     (2, 'Yes!', 1998),
     (3, 'Runaway', 2019),
@@ -28,7 +39,7 @@ VALUES
     (8, 'Multi-Genre Album', 2023);
 
 INSERT INTO collections (collection_id, title, release_year)
-VALUES 
+VALUES
     (1, 'KPOP IDOLS', 2025),
     (2, 'ROCK 80s', 1989),
     (3, 'Megahits 90s', 1993),
@@ -36,7 +47,7 @@ VALUES
     (5, 'Empty Collection', 2020);
 
 INSERT INTO genreperformer (genre_id, performer_id)
-VALUES 
+VALUES
     (1, 1),     -- Black Pink - KPOP
     (2, 2),     -- Beyonce - RNB
     (3, 3),     -- Bon Jovi - ROCK
@@ -50,7 +61,7 @@ VALUES
     (4, 2);     -- Beyonce - POP
 
 INSERT INTO performeralbum (performer_id, album_id)
-VALUES 
+VALUES
     (1, 1),     -- Black Pink - Born Pink
     (2, 4),     -- Beyonce - Naughty Girl
     (3, 3),     -- Bon Jovi - Runaway
@@ -63,7 +74,7 @@ VALUES
     (5, 8);     -- Lady Gaga - Multi-Genre Album
 
 INSERT INTO tracks (track_id, title, duration, album_id)
-VALUES 
+VALUES
     (1, 'Pink Venom', 187, 1),       -- Black Pink
     (2, 'Good-Bye!', 180, 2),        -- Пугачева
     (3, 'Runaway', 144, 3),          -- Bon Jovi
@@ -80,8 +91,18 @@ VALUES
     (14, 'Alone Track', 150, 7),     -- Еще один трек для альбома с мин. кол-вом
     (15, 'Only One Track', 180, 6);  -- Трек для проверки минимального альбома
 
+INSERT INTO tracks (track_id, title, duration)
+VALUES
+    (16, 'myself', 150),
+    (17, 'by myself', 152),
+    (18, 'bemy self', 154),
+    (19, 'myself by', 156),
+    (20, 'by myself by', 200),
+    (21, 'beemy', 201),
+    (22, 'premyne', 211);
+
 INSERT INTO trackcollection (track_id, collection_id)
-VALUES 
+VALUES
     (1, 1),     -- Pink Venom в KPOP IDOLS
     (3, 2),     -- Runaway в ROCK 80s
     (4, 4),     -- My Telephone в RNB collection
